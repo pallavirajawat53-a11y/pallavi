@@ -1,27 +1,48 @@
+import { useState } from "react";
 import "./App.css";
-import bg from "./assets/language-bg.jpg";
 
 function App() {
+  const [text, setText] = useState("");
+  const [output, setOutput] = useState("");
+  const [lang, setLang] = useState("hi");
+
+  const translate = async () => {
+    if (!text.trim()) {
+      setOutput("⚠ Please enter text first.");
+      return;
+    }
+
+    const res = await fetch(
+      `https://api.mymemory.translated.net/get?q=${text}&langpair=en|${lang}`
+    );
+    const data = await res.json();
+    
+    setOutput(data.responseData.translatedText);
+  };
+
   return (
-    <div className="app-container" style={{ backgroundImage: 'url(${bg})' }}>
-      <div className="glass-card">
-        <h1>PRO Translator</h1>
+    <div className="container">
+      <h1>🌍 PRO Translator</h1>
 
-        <textarea
-          className="input-box"
-          placeholder="Enter text here..."
-        />
+      <textarea
+        placeholder="Enter text here..."
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
 
-        <select className="dropdown">
-          <option value="hi">Hindi</option>
-          <option value="en">English</option>
-          <option value="mr">Marathi</option>
-          <option value="es">Spanish</option>
-        </select>
+      <select value={lang} onChange={(e) => setLang(e.target.value)}>
+        <option value="hi">Hindi</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="ar">Arabic</option>
+        <option value="ja">Japanese</option>
+      </select>
 
-        <button className="btn">Translate</button>
+      <button onClick={translate}>Translate</button>
 
-        <div className="output-box">Translated Output:</div>
+      <div className="output">
+        {output}
       </div>
     </div>
   );
